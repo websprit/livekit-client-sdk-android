@@ -1,5 +1,21 @@
 # client-sdk-android
 
+## 2.32.0
+
+### Minor Changes
+
+- Add `LiveKit.enableFlexFec` to negotiate FlexFEC, and `RemoteTrackPublication.setFecProtection` to request FlexFEC repair packets from the server for a subscribed video track, with disabled, adaptive, fixed and minimum modes and low, medium and high levels. - [#1071](https://github.com/livekit/client-sdk-android/pull/1071) ([@cloudwebrtc](https://github.com/cloudwebrtc))
+- `ConnectOptions.singlePeerConnection` now defaults to true, so a room publishes and receives on one peer connection. A server without the `/rtc/v1` signal path is still joined with a publisher and a subscriber. Pass `ConnectOptions(singlePeerConnection = false)` to always use the two peer connections. - [#1081](https://github.com/livekit/client-sdk-android/pull/1081) ([@changt](https://github.com/changt))
+
+### Patch Changes
+
+- Fix memory usage growing steadily for as long as a room stays connected. - [#1077](https://github.com/livekit/client-sdk-android/pull/1077) ([@davidliu](https://github.com/davidliu))
+- Recover from brief signalling failures with a resume instead of a full reconnect, so published tracks and subscriptions survive more reconnects. Full reconnect is still used once the session can no longer be resumed. - [#1083](https://github.com/livekit/client-sdk-android/pull/1083) ([@xianshijing-lk](https://github.com/xianshijing-lk))
+- Fix `IllegalStateException` from a published video track in single peer connection mode once a remote track has been received. Resolving the remote track read the peer connection's transceivers, which disposes the transceivers that local tracks hold, so unpublishing the video track or reading its stats threw. The media section of a received track is now taken from the track callback instead. - [#1082](https://github.com/livekit/client-sdk-android/pull/1082) ([@changt](https://github.com/changt))
+- Update libwebrtc to 150.7871.08. It reports a received track again when a media section that is already receiving gains a stream, so the SDK no longer scans the receivers after each answer in single peer connection mode. - [#1078](https://github.com/livekit/client-sdk-android/pull/1078) ([@changt](https://github.com/changt))
+  
+  This version also drops encrypted frames that are too short to decrypt, keeps the H.264 PPS id readable in E2EE keyframes, and fixes a native observer leak in `FrameCryptor.setObserver`.
+
 ## 2.31.0
 
 ### Minor Changes
